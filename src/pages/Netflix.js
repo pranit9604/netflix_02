@@ -1,139 +1,301 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import styled from "styled-components";
-
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { FaPlay } from "react-icons/fa";
+import { FiInfo } from "react-icons/fi";
 
 import TopNav from "../components/TopNav";
-import Card from "../components/Card";
 import { fetchMovies, getGenres } from "../store";
 import SliderContainer from "../components/SliderContainer";
 
-const Netflix = () => {
+const FALLBACK_HERO =
+  "https://res.cloudinary.com/ehizeex-shop/image/upload/v1668267540/NetflixApp/avengers-age-of-ultron-team-together-poster-wallpaper-1600x600-92751_84_qvwbif.jpg";
+
+const Netflix = ({ type = "all" }) => {
   const [isScrolled, setIsScrolled] = useState(false);
-
   const navigate = useNavigate();
-
-  const movies = useSelector((state)=> state.netflix.movies)
-  const generesLoaded = useSelector((state)=>state.netflix.generesLoaded)
-
   const dispatch = useDispatch();
 
+  const movies = useSelector((state) => state.netflix.movies);
+  const generesLoaded = useSelector((state) => state.netflix.generesLoaded);
+
   useEffect(() => {
-    dispatch(getGenres());
+    if (!generesLoaded) dispatch(getGenres());
+  }, [dispatch, generesLoaded]);
+
+  useEffect(() => {
+    if (generesLoaded) dispatch(fetchMovies({ type }));
+  }, [dispatch, generesLoaded, type]);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-        if(generesLoaded){
-          dispatch(fetchMovies({type: "all"}))
-        }
-  });
+  // Feature one of the top trending titles in the hero
+  const featured = useMemo(() => {
+    const withOverview = movies.slice(0, 10).filter((m) => m.overview);
+    if (!withOverview.length) return null;
+    return withOverview[Math.floor(Math.random() * withOverview.length)];
+  }, [movies]);
 
-  window.onscroll = () => {
-    setIsScrolled(window.pageYOffset === 0 ? false : true);
-    return () => (window.onscroll = null);
-  };
-
-  // console.log(movies)
+  const heroImage = featured
+    ? `https://image.tmdb.org/t/p/original${featured.image}`
+    : FALLBACK_HERO;
 
   return (
-    <HeroContainer>
-      <div className="hero">
-        <TopNav isScrolled={isScrolled} />
-        <img
-          className="background-image"
-          src="https://res.cloudinary.com/ehizeex-shop/image/upload/v1668267540/NetflixApp/avengers-age-of-ultron-team-together-poster-wallpaper-1600x600-92751_84_qvwbif.jpg"
-          alt="hero image"
-        />
-        <div className="container">
-          <div className="title">
-            <h1>Super man</h1>
-            <p>
-              Lorem ipsum dolor sit amet, consectetur adipisci elit, sed eiusmod
-              tempor incidunt ut labore et dolore magna aliqua. Ut enim ad minim
-              veniam, quis nostrum exercitationem ullam corporis suscipit
-              laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis aute
-              iure reprehenderit in voluptate velit esse cillum dolore eu
-            </p>
-          </div>
+    <Page>
+      <TopNav isScrolled={isScrolled} />
+
+      <Hero>
+        <img className="backdrop" src={heroImage} alt="" />
+        <div className="shade-left" />
+        <div className="shade-bottom" />
+
+        <div className="content">
+          {featured ? (
+            <>
+              <span className="badge">#1 Trending this week</span>
+              <h1>{featured.name}</h1>
+              <div className="meta">
+                {featured.rating > 0 && (
+                  <span className="match">
+                    {Math.round(featured.rating * 10)}% Match
+                  </span>
+                )}
+                {featured.year && <span>{featured.year}</span>}
+                {featured.genres.map((g) => (
+                  <span key={g} className="genre">
+                    {g}
+                  </span>
+                ))}
+              </div>
+              <p>{featured.overview}</p>
+            </>
+          ) : (
+            <div className="hero-skeleton">
+              <div />
+              <div />
+              <div />
+            </div>
+          )}
+
           <div className="buttons">
             <button onClick={() => navigate("/player")} className="playBtn">
-              Play
+              <FaPlay /> Play
             </button>
-            <button className="moreBtn">More</button>
+            <button className="moreBtn">
+              <FiInfo /> More Info
+            </button>
           </div>
         </div>
-      </div>
-     <SliderContainer movies={movies}/>
-    </HeroContainer>
+      </Hero>
+
+      <SliderContainer movies={movies} />
+    </Page>
   );
 };
 
-const HeroContainer = styled.div`
-  .hero {
-    position: relative;
-    .background-image {
-      filter: brightness(40%);
-    }
-    img {
-      height: 70vh;
-      width: 100%;
-    }
-    .container {
-      position: absolute;
-      bottom: 1rem;
-      .title {
-        h1 {
-          margin-left: 5rem;
-          text-transform: uppercase;
-          font-size: 73px;
-          background: -webkit-linear-gradient(#eee, rgb(128, 13, 13));
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-        p {
-          margin-bottom: -50px;
-          width: 640px;
-          margin-left: 5rem;
-          font-family: "lexend Deca", sans-serif;
-          color: white;
-        }
-      }
-      .buttons {
-        display: flex;
-        margin: 5rem;
-        gap: 2rem;
-      }
+const Page = styled.div`
+  min-height: 100vh;
+  padding-bottom: 4rem;
+`;
 
-      .playBtn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: red;
-        border-radius: 1rem;
-        font-size: 1.4rem;
-        gap: 1rem;
-        padding: 0.9rem;
-        padding-left: 2rem;
-        padding-right: 2.4rem;
-        border: none;
-        cursor: pointer;
+const Hero = styled.section`
+  position: relative;
+  /* Grows with its content so long titles never slide under the nav */
+  min-height: max(32rem, min(88vh, 56vw + 10rem));
+  display: flex;
+  align-items: flex-end;
+  /* top: room for the nav; bottom: room for the first row that overlaps the hero */
+  padding: 6.5rem var(--page-x) 9rem;
+  overflow: hidden;
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    animation: fadeIn 0.8s ease;
+  }
+
+  .shade-left {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      77deg,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.45) 40%,
+      transparent 75%
+    );
+  }
+
+  .shade-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40%;
+    background: linear-gradient(to top, var(--bg) 5%, transparent);
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    max-width: min(40rem, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    animation: rise 0.7s ease;
+  }
+
+  .badge {
+    align-self: flex-start;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--accent);
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.25rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, min(4.5vw, 7vh), 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    color: #e4e4e7;
+
+    .match {
+      color: #46d369;
+      font-weight: 700;
+    }
+    .genre {
+      padding: 0.15rem 0.55rem;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 0.25rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  p {
+    font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+    line-height: 1.55;
+    color: #e4e4e7;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1.6rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 0.35rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+
+      &:active {
+        transform: scale(0.97);
       }
-      .moreBtn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        background-color: black;
-        border-radius: 1rem;
-        font-size: 1.4rem;
-        gap: 1rem;
-        padding: 0.9rem;
-        padding-left: 2rem;
-        padding-right: 2.4rem;
-        border: 0.1rem solid white;
-        cursor: pointer;
+      svg {
+        font-size: 1.15rem;
       }
+    }
+
+    .playBtn {
+      background: #fff;
+      color: #000;
+      &:hover {
+        background: rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    .moreBtn {
+      background: rgba(109, 109, 110, 0.7);
+      color: #fff;
+      &:hover {
+        background: rgba(109, 109, 110, 0.5);
+      }
+    }
+  }
+
+  .hero-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    div {
+      height: 1.1rem;
+      width: 28rem;
+      max-width: 80vw;
+      border-radius: 0.3rem;
+      background: rgba(255, 255, 255, 0.12);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    div:first-child {
+      height: 3.5rem;
+      width: 22rem;
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  @media (max-height: 720px) {
+    p {
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  @media (max-width: 600px) {
+    padding-bottom: 8rem;
+    .buttons button {
+      padding: 0.6rem 1.1rem;
+      font-size: 0.95rem;
     }
   }
 `;
