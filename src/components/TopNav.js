@@ -1,122 +1,146 @@
 import React from "react";
-import { AiOutlineLogout } from "react-icons/ai";
 import styled from "styled-components";
-import { Link, useNavigate } from "react-router-dom";
-import { firebaseAuth } from "../utils/firebase-config";
+import { NavLink, Link } from "react-router-dom";
+import { FiSearch, FiBell } from "react-icons/fi";
 
-import { onAuthStateChanged, signOut } from "firebase/auth";
+const navlinks = [
+  { name: "Home", link: "/" },
+  { name: "TV Shows", link: "/tv" },
+  { name: "Movies", link: "/movie" },
+];
 
 const TopNav = ({ isScrolled }) => {
-  const navlinks = [
-    { name: "Home", link: "/" },
-    { name: "Tv Show", link: "/tv" },
-    { name: "My List", link: "/mylist" },
-    { name: "Movies", link: "/movies" },
-  ];
-
-
-  const navigate = useNavigate()
-
-  onAuthStateChanged(firebaseAuth, (currentUser) => {
-    if (!currentUser) navigate("/login");
-  });
-
   return (
-    <NavContainer>
-      <nav className={`${isScrolled ? "scrolled" : "notScroll"}`}>
-        <div className="leftSide">
-          <div className="logo">
-            <img
-              src="https://res.cloudinary.com/ehizeex-shop/image/upload/v1668265433/NetflixApp/2560px-Netflix_2015_logo.svg_rbicwl_knwp6f.png"
-              alt="logo"
-            />
-          </div>
-          <ul className="links">
-            {navlinks.map(({ name, link }) => {
-              return (
-                <li key={name}>
-                  <Link to={link}>{name}</Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+    <NavContainer className={isScrolled ? "scrolled" : ""}>
+      <div className="leftSide">
+        <Link to="/" className="logo">
+          <img
+            src="https://res.cloudinary.com/ehizeex-shop/image/upload/v1668265433/NetflixApp/2560px-Netflix_2015_logo.svg_rbicwl_knwp6f.png"
+            alt="Netflix"
+          />
+        </Link>
+        <ul className="links">
+          {navlinks.map(({ name, link }) => (
+            <li key={name}>
+              <NavLink to={link} end>
+                {name}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-        <div className="rightSide">
-          <button onClick={()=>signOut(firebaseAuth)}>
-            <AiOutlineLogout />
-          </button>
-        </div>
-      </nav>
+      <div className="rightSide">
+        <button aria-label="Search">
+          <FiSearch />
+        </button>
+        <button aria-label="Notifications">
+          <FiBell />
+        </button>
+        <div className="avatar" aria-hidden="true" />
+      </div>
     </NavContainer>
   );
 };
 
-const NavContainer = styled.div`
-  .notScroll{
-    display: flex;
-  }
-  .scrolled{
-    display: flex;
-    background-color: black;
-  }
-  nav{
-    position: sticky;
-    top: 0;
-    height: 6rem;
-    width: 100%;
-    justify-content: space-between;
-    position: fixed;
-    z-index: 2;
-    padding: 0.4rem;
-    align-items: center;
-   transition: 0.3s ease-in;
-   .leftSide{
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    margin-left: 5rem;
+const NavContainer = styled.nav`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: 4.25rem;
+  padding: 0 var(--page-x);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), transparent);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 
-   .logo{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-   }
-   img{
-    width: 10rem;
-    height: 2rem;
-   }
+  &.scrolled {
+    background-color: rgba(11, 11, 15, 0.92);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  .links{
+
+  .leftSide {
     display: flex;
-    list-style-type: none;
-    gap: 3rem;
-    li{
-        a{
-            color: white;
-            text-decoration: none;
-        }
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .logo img {
+    display: block;
+    height: 1.75rem;
+    width: auto;
+  }
+
+  .links {
+    display: flex;
+    list-style: none;
+    gap: 1.5rem;
+
+    a {
+      color: #d4d4d8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: #fff;
+      }
+      &.active {
+        color: #fff;
+        font-weight: 700;
+      }
     }
   }
-}
 
-.rightSide{
+  .rightSide {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    margin-right: 1rem;
-    button{
-        background-color: red;
-        border: none;
-        cursor: pointer;
-        border-radius: 50%;
-    }&:focus{
-        outline: none;
-    }svg{
-        color: white;
-        font-size: 2rem;
+    gap: 1.1rem;
+
+    button {
+      display: grid;
+      place-items: center;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      opacity: 0.9;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 1;
+      }
     }
-}
+
+    .avatar {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.35rem;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .leftSide {
+      gap: 1.25rem;
+    }
+    .links {
+      gap: 1rem;
+      a {
+        font-size: 0.8rem;
+      }
+    }
+    .rightSide button {
+      display: none;
+    }
+  }
 `;
 
 export default TopNav;

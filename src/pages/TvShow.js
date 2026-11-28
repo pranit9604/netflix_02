@@ -1,9 +1,6 @@
-import React from 'react'
+import React from "react";
+import Netflix from "./Netflix";
 
-const TvShow = () => {
-  return (
-    <div>TvShow</div>
-  )
-}
+const TvShow = () => <Netflix type="tv" />;
 
-export default TvShow
+export default TvShow;

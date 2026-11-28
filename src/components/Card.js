@@ -1,163 +1,196 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
-import { IoPlayCircleSharp } from "react-icons/io5";
+import { FaPlay } from "react-icons/fa";
 import { AiOutlinePlus } from "react-icons/ai";
-import { RiThumbUpFill, RiThumbDownFill } from "react-icons/ri";
+import { RiThumbUpLine } from "react-icons/ri";
 import { BiChevronDown } from "react-icons/bi";
-import { BsCheck } from "react-icons/bs";
 
- export default React.memo(function Card({movieData}){ 
-  const [onHovered, setOnHovered] = useState(false);
+export default React.memo(function Card({ movieData }) {
   const navigate = useNavigate();
+  const play = () => navigate("/player");
+
   return (
-    <CardContainer
-      onMouseEnter={() => setOnHovered(true)}
-      onMouseLeave={() => setOnHovered(false)}
-    >
-      <img
-        src={`https://image.tmdb.org/t/p/w500${movieData.image}`}
-        alt="movie poster"
-        onClick={() => navigate("/player")}
-      />
-      {onHovered && (
-        <div className="hover">
-          <div className="image-video-wrapper">
-            <img
-              src={`https://image.tmdb.org/t/p/w500${movieData.image}`}
-              alt="movie poster"
-              onClick={() => navigate("/player")}
-            />
-            <video
-              src="https://res.cloudinary.com/ehizeex-shop/video/upload/v1668377666/NetflixApp/Action_mlw9wx.mp4"
-              autoPlay
-              loop
-              controls
-            />
-          </div>
-          <div className="info-container">
-            <h3 className="movieName" onClick={() => navigate("/player")}>
-             {movieData.name}
-            </h3>
-            <div className="icons">
-              <div className="controls">
-                <IoPlayCircleSharp
-                  title="play"
-                  onClick={() => navigate("/player")}
-                />
-                <RiThumbUpFill title="like" />
-                <RiThumbDownFill title="Dis like" />
-                <BsCheck title="Remove from  List" />
-                <AiOutlinePlus title="Add to my List" />
-              </div>
-              <div className="info">
-                <BiChevronDown title="More Info" />
-              </div>
-            </div>
-            <div className="genres">
-              <ul>
-                {movieData.genres.map((genre)=>{
-                  <li>{genre}</li>
-                })}
-              </ul>
-            </div>
-          </div>
+    <CardContainer>
+      <div className="thumb" onClick={play}>
+        <img
+          src={`https://image.tmdb.org/t/p/w500${movieData.image}`}
+          alt={movieData.name}
+          loading="lazy"
+        />
+        <span className="title">{movieData.name}</span>
+      </div>
+
+      <div className="details">
+        <div className="icons">
+          <button className="primary" title="Play" onClick={play}>
+            <FaPlay />
+          </button>
+          <button title="Add to My List">
+            <AiOutlinePlus />
+          </button>
+          <button title="Like">
+            <RiThumbUpLine />
+          </button>
+          <button className="more" title="More info">
+            <BiChevronDown />
+          </button>
         </div>
-      )}
+        <div className="meta">
+          {movieData.rating > 0 && (
+            <span className="match">{Math.round(movieData.rating * 10)}% Match</span>
+          )}
+          {movieData.year && <span>{movieData.year}</span>}
+        </div>
+        {movieData.genres.length > 0 && (
+          <ul className="genres">
+            {movieData.genres.map((genre) => (
+              <li key={genre}>{genre}</li>
+            ))}
+          </ul>
+        )}
+      </div>
     </CardContainer>
   );
-} );
+});
 
 const CardContainer = styled.div`
-  margin-top: 1rem;
-  max-width: 230px;
-  width: 230px;
-  height: 100%;
-  cursor: pointer;
+  flex: 0 0 auto;
+  width: clamp(12rem, 18vw, 17rem);
   position: relative;
+  scroll-snap-align: start;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transform-origin: center bottom;
 
+  .thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.4rem;
+    overflow: hidden;
+    cursor: pointer;
 
-  img {
-    border-radius: 0.2rem;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent 55%);
+    }
+
+    .title {
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.6rem;
+      z-index: 1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
-  .hover {
-    z-index: 99;
-    height: max-content;
-    width: 20rem;
-    position: absolute;
-    top: -18vh;
-    left: 0;
-    border-radius: 0.2rem;
-    border: 0.1rem solid gray;
-    background-color: #181818;
-    transition: 0.3s ease-out;
-    .image-video-wrapper {
-      position: relative;
-      height: 140px;
-      img {
-        width: 100%;
-        height: 150px;
-        object-fit: cover;
-        border-radius: 0.3rem;
-        top: 0;
-        z-index: 4;
-        position: absolute;
-      }
-      video {
-        width: 100%;
-        height: 150px;
-        object-fit: cover;
-        border-radius: 0.3rem;
-        top: 0;
-        z-index: 4;
-        position: absolute;
-      }
-    }
-    .info-container {
-      display: flex;
-      flex-direction: column;
-      padding: 1rem;
-      gap: 0.5rem;
-      .movieName {
-        color: white;
-      }
-    }
-    .icons {
-      display: flex;
-      justify-content: space-between;
-      .controls {
-        display: flex;
-        gap: 0.5rem;
-      }
 
-      svg {
-        color: white;
-        border: 0.1rem solid white;
-        border-radius: 50%;
-        font-size: 1.5rem;
-        cursor: pointer;
-        transition: 0.3s ease-in-out;
-        &:hover {
-          color: #b8b8b8;
-        }
+  /* Hidden until hover; overlays the row below so the row height stays put */
+  .details {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: -0.4rem;
+    padding: 0.9rem 0.75rem 0.8rem;
+    background: var(--surface);
+    border-radius: 0 0 0.4rem 0.4rem;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease;
+  }
+
+  .icons {
+    display: flex;
+    gap: 0.4rem;
+
+    button {
+      width: 2rem;
+      height: 2rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      background: rgba(42, 42, 42, 0.6);
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+
+      &:hover {
+        border-color: #fff;
       }
     }
-    .genres {
-      display: flex;
-      color: white;
-      ul {
-        display: flex;
-        gap: 1rem;
-        li {
-          padding-right: 0.7rem;
-          &:first-of-type {
-            list-style-type: none;
-          }
-        }
+    .primary {
+      background: #fff;
+      border-color: #fff;
+      color: #000;
+      font-size: 0.75rem;
+      padding-left: 2px;
+    }
+    .more {
+      margin-left: auto;
+      font-size: 1.3rem;
+    }
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: #d4d4d8;
+    .match {
+      color: #46d369;
+      font-weight: 700;
+    }
+  }
+
+  .genres {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    font-size: 0.78rem;
+    color: #e4e4e7;
+
+    li + li::before {
+      content: "•";
+      margin: 0 0.4rem;
+      color: #71717a;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      z-index: 10;
+      transform: scale(1.12) translateY(-6%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+
+      .thumb {
+        border-radius: 0.4rem 0.4rem 0 0;
+      }
+      .details {
+        opacity: 1;
+        visibility: visible;
       }
     }
   }
